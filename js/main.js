@@ -121,20 +121,29 @@ if (projectViewport && projectContainer) {
 
 // Auf der Detailseite fährt die Galerie automatisch bis zum gewünschten Abstand hoch.
 const projectGallery = document.querySelector(".project-details--animated");
-const projectPreviewImage = document.querySelector(
-  ".project--detail .image-box img",
+const projectPreviewMedia = document.querySelector(
+  ".project--detail .image-box img, .project--detail .image-box video",
 );
 const firstGalleryImage = projectGallery?.querySelector("img");
 
-if (projectGallery && projectPreviewImage && firstGalleryImage) {
+if (projectGallery && projectPreviewMedia && firstGalleryImage) {
   Promise.all(
-    [projectPreviewImage, firstGalleryImage].map((image) =>
-      image.decode().catch(() => undefined),
-    ),
+    [projectPreviewMedia, firstGalleryImage].map((media) => {
+      if (media instanceof HTMLVideoElement) {
+        // Video-Metadaten melden, wann das Seitenverhältnis sicher bekannt ist.
+        return media.readyState >= HTMLMediaElement.HAVE_METADATA
+          ? Promise.resolve()
+          : new Promise((resolve) =>
+              media.addEventListener("loadedmetadata", resolve, { once: true }),
+            );
+      }
+
+      return media.decode().catch(() => undefined);
+    }),
   ).then(() => {
-    const previewBottom = projectPreviewImage.getBoundingClientRect().bottom;
+    const previewBottom = projectPreviewMedia.getBoundingClientRect().bottom;
     const galleryTop = firstGalleryImage.getBoundingClientRect().top;
-    const desiredGap = window.innerHeight * 0.018;
+    const desiredGap = window.innerWidth * 0.007;
     const distanceToMove = galleryTop - previewBottom - desiredGap;
 
     if (distanceToMove > 0) {
