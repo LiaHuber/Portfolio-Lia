@@ -1,76 +1,83 @@
-const projectWrapper = document.querySelector(".swiper-wrapper");
+const projectViewport = document.querySelector(".project-carousel__viewport");
+const projectContainer = document.querySelector(".project-carousel__container");
 
-// Der Slider wird nur auf der Startseite eingerichtet.
-if (projectWrapper) {
-  // Swiper erwartet den Abstand in Pixeln; 1vw entspricht einem Hundertstel der Fensterbreite.
-  const slideGap = window.innerWidth / 100;
+// Embla braucht JavaScript, weil Ziehen, Trägheit und Endlosschleife dynamisch berechnet werden.
+if (projectViewport && projectContainer) {
+  const projectSlides = Array.from(
+    projectContainer.querySelectorAll(".project-carousel__slide"),
+  );
 
-  // Free Mode lässt den Slider nach dem Ziehen ohne Einrasten weiterlaufen.
-  const projectSwiper = new Swiper(".swiper", {
-    loop: true,
-    slidesPerView: "auto",
-    // Swiper richtet das angeklickte Projekt beim Wechsel in der Mitte aus.
-    centeredSlides: true,
-    spaceBetween: slideGap,
-    mousewheel: true,
-    freeMode: {
-      enabled: true,
-      sticky: false,
+  // Das Plugin wandelt vertikales Mausrad- und Trackpad-Scrollen in Slider-Bewegung um.
+  const wheelGestures = EmblaCarouselWheelGestures({ forceWheelAxis: "y" });
+
+  // Embla richtet sonst den ganzen Projektblock aus; hier wird das Bild zentriert.
+  function alignProjectImage(viewSize, snapSize, index) {
+    const slide = projectSlides[index];
+    const image = slide.querySelector("img, video");
+    const slideBounds = slide.getBoundingClientRect();
+    const imageBounds = image.getBoundingClientRect();
+    const imageOffset =
+      imageBounds.left + imageBounds.width / 2 - (slideBounds.left + slideBounds.width / 2);
+
+    return (viewSize - snapSize) / 2 - imageOffset;
+  }
+
+  // Embla übernimmt die Bewegung; CSS definiert Breite und Abstand der Projekte.
+  const projectCarousel = EmblaCarousel(
+    projectViewport,
+    {
+      align: alignProjectImage, // Das Bild selbst bleibt beim Zentrieren in der Fenstermitte.
+      containScroll: false, // Lässt die Projekte auch am Anfang und Ende zentriert stehen.
+      dragFree: true, // Nach Ziehen und Mausrad läuft der Slider frei mit Trägheit weiter.
+      duration: 40, // Verlangsamt programmatische Bewegungen für die Öffnungsanimation.
+      loop: true, // Nach dem letzten Projekt folgt wieder das erste.
     },
-  });
-
-  // Beim Ändern der Fensterbreite wird 1vw neu in Pixel umgerechnet.
-  window.addEventListener("resize", () => {
-    projectSwiper.params.spaceBetween = window.innerWidth / 100;
-    projectSwiper.update();
-  });
+    [wheelGestures],
+  );
 
   let projectIsOpening = false;
 
-  // Erst das angeklickte Bild zentrieren und die Auswahl animieren, dann weitergehen.
-  projectWrapper.addEventListener("click", async (event) => {
+  // Beim Anklicken wird das gewählte Projekt zentriert und anschliessend geöffnet.
+  projectContainer.addEventListener("click", async (event) => {
     const link = event.target.closest("a");
+    const clickedSlide = link?.closest(".project-carousel__slide");
 
-    // Swiper setzt allowClick bei einer Ziehbewegung auf false.
-    if (!link || !projectSwiper.allowClick || projectIsOpening) return;
+    // Ein echter Ziehversuch löst keinen Klick aus; das verhindert Embla selbst.
+    if (!link || !clickedSlide || projectIsOpening) return;
 
     event.preventDefault();
     projectIsOpening = true;
-
-    const clickedSlide = link.closest(".swiper-slide");
-    const selectedIndex = Number(clickedSlide.dataset.swiperSlideIndex);
+    const selectedIndex = projectSlides.indexOf(clickedSlide);
     const animationDuration = 750;
 
-    projectSwiper.slideToLoop(selectedIndex, animationDuration);
+    // Embla meldet mit «settle», wenn das gewählte Projekt in der Mitte angekommen ist.
+    await new Promise((resolve) => {
+      const finishCentering = () => {
+        window.clearTimeout(fallbackTimer);
+        projectCarousel.off("settle", finishCentering);
+        resolve();
+      };
+      const fallbackTimer = window.setTimeout(finishCentering, 1000);
 
-    // Kurz warten, bis Swiper das Bild genau in die Mitte geschoben hat.
-    await new Promise((resolve) =>
-      window.setTimeout(resolve, animationDuration),
-    );
+      projectCarousel.on("settle", finishCentering);
+      projectCarousel.scrollTo(selectedIndex);
+    });
 
-    const selectedSlide = projectSwiper.slides[projectSwiper.activeIndex];
+    const selectedSlide = projectSlides[selectedIndex];
     const selectedLink = selectedSlide.querySelector("a");
-
-    // Die Textzeile kann breiter als das Bild sein; darum korrigieren wir anhand des Bilds.
-    const selectedImage = selectedSlide.querySelector("img");
-    const imageCenter =
-      selectedImage.getBoundingClientRect().left +
-      selectedImage.getBoundingClientRect().width / 2;
-    const imageOffset = imageCenter - window.innerWidth / 2;
-    projectSwiper.setTranslate(projectSwiper.translate - imageOffset);
-
     const viewportCenter = window.innerWidth / 2;
-    const otherAnimations = [];
+    const animations = [];
 
-    projectSwiper.slides.forEach((slide) => {
+    projectSlides.forEach((slide) => {
       if (slide === selectedSlide) return;
 
-      const slideCenter =
-        slide.getBoundingClientRect().left + slide.offsetWidth / 2;
+      const slideCenter = slide.getBoundingClientRect().left + slide.offsetWidth / 2;
       const direction = slideCenter < viewportCenter ? -1 : 1;
+      const project = slide.querySelector(".project");
 
-      otherAnimations.push(
-        slide.animate(
+      // Embla verschiebt den Slide für den Loop; animiert wird darum nur sein Inhalt.
+      animations.push(
+        project.animate(
           [
             { transform: "translateX(0)", opacity: 1 },
             {
@@ -78,55 +85,36 @@ if (projectWrapper) {
               opacity: 0,
             },
           ],
-          {
-            duration: animationDuration,
-            easing: "ease-in-out",
-            fill: "forwards",
-          },
+          { duration: animationDuration, easing: "ease-in-out", fill: "forwards" },
         ).finished,
       );
     });
 
-    // Die beiden Textteile fahren zu den Rändern; dort bleibt zweimal die Slider-Lücke.
+    // Die Titelzeile fährt zu den Rändern und behält dort den bisherigen Abstand.
     const textParts = selectedSlide.querySelectorAll(".text-box span");
     const edgeGap = window.innerWidth / 100;
+    const textArea = projectViewport.getBoundingClientRect();
 
     if (textParts.length >= 2) {
       const leftText = textParts[0];
       const rightText = textParts[1];
-      const leftOffset = edgeGap - leftText.getBoundingClientRect().left;
-      const rightOffset =
-        window.innerWidth - edgeGap - rightText.getBoundingClientRect().right;
+      const leftOffset = textArea.left + edgeGap - leftText.getBoundingClientRect().left;
+      const rightOffset = textArea.right - edgeGap - rightText.getBoundingClientRect().right;
 
-      otherAnimations.push(
-        leftText.animate(
-          [
-            { transform: "translateX(0)" },
-            { transform: `translateX(${leftOffset}px)` },
-          ],
-          {
-            duration: animationDuration,
-            easing: "ease-in-out",
-            fill: "forwards",
-          },
-        ).finished,
-      );
-      otherAnimations.push(
-        rightText.animate(
-          [
-            { transform: "translateX(0)" },
-            { transform: `translateX(${rightOffset}px)` },
-          ],
-          {
-            duration: animationDuration,
-            easing: "ease-in-out",
-            fill: "forwards",
-          },
-        ).finished,
-      );
+      [
+        [leftText, leftOffset],
+        [rightText, rightOffset],
+      ].forEach(([textPart, offset]) => {
+        animations.push(
+          textPart.animate(
+            [{ transform: "translateX(0)" }, { transform: `translateX(${offset}px)` }],
+            { duration: animationDuration, easing: "ease-in-out", fill: "forwards" },
+          ).finished,
+        );
+      });
     }
 
-    await Promise.all(otherAnimations);
+    await Promise.all(animations);
     window.location.href = selectedLink.href;
   });
 }
