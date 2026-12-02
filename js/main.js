@@ -1,3 +1,72 @@
+// Die Texte der Karten werden hier auch für die passenden Projektseiten festgelegt.
+const projectTranslations = {
+  "einfach-klasse.html": { title: ["Klassengesellschaft", "Class society"], details: ["Editorial, Plakat | 2025", "Editorial, Poster | 2025"] },
+  "quadrate.html": { title: ["Quadrate", "Squares"] },
+  "place-des-vosges.html": { title: ["PDV – Place des Vosges", "PDV – Place des Vosges"], details: ["Editorial | 2024", "Editorial | 2024"] },
+  "just-around-the-corner.html": { title: ["Just Around The Corner", "Just Around The Corner"], details: ["Editorial | 2026", "Editorial | 2026"] },
+  "technische-umsetzung.html": { title: ["Technische Illustration", "Technical Illustration"], details: ["??? | 2025", "??? | 2025"] },
+  "mid-century-magazin.html": { title: ["Mid-Century-Magazin", "Mid-Century Magazine"], details: ["Editorial | 2024", "Editorial | 2024"] },
+  "typostadt.html": { title: ["Typostadt", "Typocity"], details: ["3D-Typografie | 2024", "3D Typography | 2024"] },
+};
+
+// Übersetzt werden nur die Beschreibungen aus der gelieferten Liste.
+const descriptionTranslations = {
+  ".lh-projektbeschrieb": "As a designer, I am guided by curiosity and the aspiration to develop solutions that support projects and give them meaning. I observe attentively, enjoy shifting perspectives, and take pleasure in developing well-considered, functionally strong concepts. I particularly enjoy working in editorial and poster design.\n\nI am an outgoing, communicative and goal-oriented person who enjoys learning new things and continually developing. I greatly value the open, creative exchange within a team and find it exciting how new ideas emerge from different perspectives.\n\nI am currently in my third year at the Fachklasse Grafik Luzern (Lucerne Graphic Design Program).\n\nSoftware skills: InDesign, Photoshop, Illustrator, After Effects, Cavalry, HTML/CSS, Figma, Glyphs\n\nLanguages: German (native), English (B2), French (B1)",
+  ".ek-projektbeschrieb": "We are so used to moving within a certain social stratum that we blank out other categories. With the poster and the newspaper, I want to give the issue of class society the attention it deserves and needs. For the poster, I use two grids, one representing economy class and the other business class, both designed in negative form, and layer them on top of each other. In their alignment and movement, they point to the gap between rich and poor, which is widening at a threatening pace. The newspaper was designed using the same design elements and is complemented by symbolic illustrations.\nEqual opportunity is not a state of affairs, but a goal.",
+  ".jatc-projektbeschrieb": "Corner shops are part of everyday life in London. Without some effort and genuine interest, however, it is hard to see the stories, cultures and lifestyles behind them. During a twelve-day study trip to London, we, the aspiring graphic designers of the graphic design class, each engaged intensively with one corner shop and put together the image and text material for this book. I wanted the effort that this engagement demanded to be tangible for readers as well. The images are on the inside of the perforated pages, which prompts readers to tear the pages open. This act, and the hesitation it involves, is part of the concept and reflects our experiences in London.",
+  ".mcm-projektbeschrieb": "This catalogue presents three mid-century chairs. For the design, I drew inspiration from their characteristics and materials.\nWhat the three chairs have in common is that layers appear in all of them in some form. With the Wiggle Side Chair, the layers are visible in the cardboard; with the Lounge Chair, they are found in the plywood; and the Panton Chair stacks very well, which also creates layers.\nSome of the images are placed in front of or behind the typography to make layers visible. I use low-opacity paper to pick up the theme through layers of paper as well.",
+  ".pdv-projektbeschrieb": "During the twelve-day study trip to Paris, I engaged intensively with the Place des Vosges, a central public square known for its pronounced symmetry. The book is divided into three chapters. Each chapter is dedicated to one zone of the square and opens with a title page that depicts the zone as an embossing in the paper. In each chapter, I describe the insights and observations I made in the respective zone.\nLike the square, the layout is built symmetrically. For personal experiences, however, the content moves more freely.",
+  ".tu-projektbeschrieb": "For this project, I engaged intensively with two objects: an old tuner and the battery inside it. I captured them at a 1:1 scale in a technical illustration, improving my Illustrator skills in the process. The subsequent alienation of the objects through alignment styles produced interesting shapes, new compositions and representations, which together form a collection.",
+  ".t-projektbeschrieb": "For the 3D realisation of my typeface, I explored different materials in depth. My final product is made of cardboard. The individual elements of my typeface have different heights and clear edges, which gives the letters an architectural aesthetic.\nThe photo series consists of three different views, each imitating a Google Maps perspective to convey the impression of a city. At first, the letters are perceived only as a city. Only the bird's-eye view reveals the word \"Typo\".",
+};
+
+const languageSwitch = document.querySelector(".project-navigation__language");
+const projectsLink = document.querySelector(".project-navigation .projects");
+const currentPage = window.location.pathname.split("/").pop() || "index.html";
+let siteLanguage = localStorage.getItem("siteLanguage") === "en" ? "en" : "de";
+const originalDescriptions = new WeakMap();
+
+function applySiteLanguage(language) {
+  siteLanguage = language;
+  document.documentElement.lang = language;
+
+  if (languageSwitch) {
+    languageSwitch.textContent = language === "de" ? "En" : "De";
+    languageSwitch.setAttribute(
+      "aria-label",
+      language === "de" ? "Auf Englisch wechseln" : "Switch to German",
+    );
+  }
+  if (projectsLink) projectsLink.textContent = language === "de" ? "Projekte" : "Projects";
+
+  // Die Bildbeschriftungen auf der Übersicht und den Detailseiten verwenden dieselbe Zuordnung.
+  document.querySelectorAll(".project-carousel__slide, .project--detail").forEach((project) => {
+    const imageLink = project.querySelector(".image-box a");
+    const pageName = imageLink ? new URL(imageLink.href).pathname.split("/").pop() : currentPage;
+    const translation = projectTranslations[pageName];
+    const textParts = project.querySelectorAll(".text-box span");
+    if (!translation || !textParts[0]) return;
+
+    const languageIndex = language === "de" ? 0 : 1;
+    textParts[0].textContent = translation.title[languageIndex];
+    if (translation.details && textParts[1]) textParts[1].textContent = translation.details[languageIndex];
+  });
+
+  Object.entries(descriptionTranslations).forEach(([selector, englishText]) => {
+    const description = document.querySelector(selector);
+    if (!description) return;
+    if (!originalDescriptions.has(description)) originalDescriptions.set(description, description.textContent);
+    description.textContent = language === "en" ? englishText : originalDescriptions.get(description);
+  });
+}
+
+applySiteLanguage(siteLanguage);
+languageSwitch?.addEventListener("click", () => {
+  const nextLanguage = siteLanguage === "de" ? "en" : "de";
+  localStorage.setItem("siteLanguage", nextLanguage);
+  applySiteLanguage(nextLanguage);
+});
+
 const projectViewport = document.querySelector(".project-carousel__viewport");
 const projectContainer = document.querySelector(".project-carousel__container");
 
@@ -7,8 +76,8 @@ if (projectViewport && projectContainer) {
     projectContainer.querySelectorAll(".project-carousel__slide"),
   );
 
-  // Das Plugin wandelt vertikales Mausrad- und Trackpad-Scrollen in Slider-Bewegung um.
-  const wheelGestures = EmblaCarouselWheelGestures({ forceWheelAxis: "y" });
+  // Das Plugin wandelt horizontale Zwei-Finger-Trackpad-Gesten in Slider-Bewegung um.
+  const wheelGestures = EmblaCarouselWheelGestures({ forceWheelAxis: "x" });
 
   // Embla richtet sonst den ganzen Projektblock aus; hier wird das Bild zentriert.
   function alignProjectImage(viewSize, snapSize, index) {
@@ -35,7 +104,56 @@ if (projectViewport && projectContainer) {
     [wheelGestures],
   );
 
+  // Nach der Rückkehr von einer Projektseite wird deren Karte in der Mitte ausgerichtet.
+  const returnPage = sessionStorage.getItem("projectPageToCenter");
+  if (returnPage) {
+    sessionStorage.removeItem("projectPageToCenter");
+    const returnIndex = projectSlides.findIndex((slide) => {
+      const link = slide.querySelector("a");
+      return link && new URL(link.href).pathname.split("/").pop() === returnPage;
+    });
+
+    if (returnIndex !== -1) {
+      projectCarousel.scrollTo(returnIndex);
+    }
+  }
+
   let projectIsOpening = false;
+
+  // Der Name oben öffnet das Profil erst, nachdem alle Projektblöcke ausgefahren sind.
+  const profileLink = document.querySelector(".seitenname");
+  profileLink?.addEventListener("click", async (event) => {
+    if (projectIsOpening) return;
+
+    event.preventDefault();
+    projectIsOpening = true;
+    const animationDuration = 1100;
+    const viewportCenter = window.innerWidth / 2;
+
+    const animations = projectSlides.map((slide) => {
+      const project = slide.querySelector(".project");
+      const media = slide.querySelector("img, video");
+      const mediaBounds = media.getBoundingClientRect();
+      const slideBounds = slide.getBoundingClientRect();
+      const mediaCenter = mediaBounds.left + mediaBounds.width / 2;
+      // Bei Gleichstand fährt der Block nach links.
+      const direction = mediaCenter <= viewportCenter ? -1 : 1;
+
+      return project.animate(
+        [
+          { transform: "translateX(0)", opacity: 1 },
+          {
+            transform: `translateX(${direction * (window.innerWidth + slideBounds.width)}px)`,
+            opacity: 0,
+          },
+        ],
+        { duration: animationDuration, easing: "ease-in-out", fill: "forwards" },
+      ).finished;
+    });
+
+    await Promise.all(animations);
+    window.location.href = profileLink.href;
+  });
 
   // Beim Anklicken wird das gewählte Projekt zentriert und anschliessend geöffnet.
   projectContainer.addEventListener("click", async (event) => {
@@ -116,6 +234,17 @@ if (projectViewport && projectContainer) {
 
     await Promise.all(animations);
     window.location.href = selectedLink.href;
+  });
+}
+
+// Die Projektseite merkt sich, welche Karte auf der Übersicht geöffnet wurde.
+const overviewLink = document.querySelector(".project-navigation .projects");
+const isProfilePage = document.querySelector(".lh-project-image-box-1");
+
+if (overviewLink && !projectViewport && !isProfilePage) {
+  overviewLink.addEventListener("click", () => {
+    const currentPage = window.location.pathname.split("/").pop();
+    sessionStorage.setItem("projectPageToCenter", currentPage);
   });
 }
 
