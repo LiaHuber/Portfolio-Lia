@@ -11,6 +11,7 @@ const projectTranslations = {
 
 // Übersetzt werden nur die Beschreibungen aus der gelieferten Liste.
 const descriptionTranslations = {
+  ".q-projektbeschrieb": "Working with form is an important foundation of good graphic design. For this project, I created sequences, each with five different stages. This required more precise work and an understanding of basic design principles such as position, size, positive and negative space. Through the process, I learned how to apply these principles and how they can influence the overall image.",
   ".lh-projektbeschrieb": "As a designer, I am guided by curiosity and the aspiration to develop solutions that support projects and give them meaning. I observe attentively, enjoy shifting perspectives, and take pleasure in developing well-considered, functionally strong concepts. I particularly enjoy working in editorial and poster design.\n\nI am an outgoing, communicative and goal-oriented person who enjoys learning new things and continually developing. I greatly value the open, creative exchange within a team and find it exciting how new ideas emerge from different perspectives.\n\nI am currently in my third year at the Fachklasse Grafik Luzern (Lucerne Graphic Design Program).\n\nSoftware skills: InDesign, Photoshop, Illustrator, After Effects, Cavalry, HTML/CSS, Figma, Glyphs\n\nLanguages: German (native), English (B2), French (B1)",
   ".ek-projektbeschrieb": "We are so used to moving within a certain social stratum that we blank out other categories. With the poster and the newspaper, I want to give the issue of class society the attention it deserves and needs. For the poster, I use two grids, one representing economy class and the other business class, both designed in negative form, and layer them on top of each other. In their alignment and movement, they point to the gap between rich and poor, which is widening at a threatening pace. The newspaper was designed using the same design elements and is complemented by symbolic illustrations.\nEqual opportunity is not a state of affairs, but a goal.",
   ".jatc-projektbeschrieb": "Corner shops are part of everyday life in London. Without some effort and genuine interest, however, it is hard to see the stories, cultures and lifestyles behind them. During a twelve-day study trip to London, we, the aspiring graphic designers of the graphic design class, each engaged intensively with one corner shop and put together the image and text material for this book. I wanted the effort that this engagement demanded to be tangible for readers as well. The images are on the inside of the perforated pages, which prompts readers to tear the pages open. This act, and the hesitation it involves, is part of the concept and reflects our experiences in London.",
@@ -260,11 +261,11 @@ const projectGallery = document.querySelector(".project-details--animated");
 const projectPreviewMedia = document.querySelector(
   ".project--detail .image-box img, .project--detail .image-box video",
 );
-const firstGalleryImage = projectGallery?.querySelector("img");
+const firstGalleryMedia = projectGallery?.querySelector("img, video");
 
-if (projectGallery && projectPreviewMedia && firstGalleryImage) {
+if (projectGallery && projectPreviewMedia && firstGalleryMedia) {
   Promise.all(
-    [projectPreviewMedia, firstGalleryImage].map((media) => {
+    [projectPreviewMedia, firstGalleryMedia].map((media) => {
       if (media instanceof HTMLVideoElement) {
         // Video-Metadaten melden, wann das Seitenverhältnis sicher bekannt ist.
         return media.readyState >= HTMLMediaElement.HAVE_METADATA
@@ -278,7 +279,7 @@ if (projectGallery && projectPreviewMedia && firstGalleryImage) {
     }),
   ).then(() => {
     const previewBottom = projectPreviewMedia.getBoundingClientRect().bottom;
-    const galleryTop = firstGalleryImage.getBoundingClientRect().top;
+    const galleryTop = firstGalleryMedia.getBoundingClientRect().top;
     const desiredGap = window.innerWidth * 0.007;
     const distanceToMove = galleryTop - previewBottom - desiredGap;
 
