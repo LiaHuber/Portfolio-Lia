@@ -1,10 +1,10 @@
 // Die Texte der Karten werden hier auch für die passenden Projektseiten festgelegt.
 const projectTranslations = {
-  "einfach-klasse.html": { title: ["Klassengesellschaft", "Class society"], details: ["Editorial, Plakat | 2025", "Editorial, Poster | 2025"] },
+  "klassengesellschaft.html": { title: ["Klassengesellschaft", "Class society"], details: ["Editorial, Plakat | 2025", "Editorial, Poster | 2025"] },
   "quadrate.html": { title: ["Quadrate", "Squares"] },
   "place-des-vosges.html": { title: ["PDV – Place des Vosges", "PDV – Place des Vosges"], details: ["Editorial | 2024", "Editorial | 2024"] },
   "just-around-the-corner.html": { title: ["Just Around The Corner", "Just Around The Corner"], details: ["Editorial | 2026", "Editorial | 2026"] },
-  "technische-umsetzung.html": { title: ["Technische Illustration", "Technical Illustration"], details: ["??? | 2025", "??? | 2025"] },
+  "technische-illustration.html": { title: ["Technische Illustration", "Technical Illustration"], details: ["??? | 2025", "??? | 2025"] },
   "mid-century-magazin.html": { title: ["Mid-Century-Magazin", "Mid-Century Magazine"], details: ["Editorial | 2024", "Editorial | 2024"] },
   "typostadt.html": { title: ["Typostadt", "Typocity"], details: ["3D-Typografie | 2024", "3D Typography | 2024"] },
 };
@@ -114,7 +114,7 @@ if (projectViewport && projectContainer) {
     });
 
     if (returnIndex !== -1) {
-      projectCarousel.scrollTo(returnIndex);
+      projectCarousel.scrollTo(returnIndex, true);
     }
   }
 
@@ -244,6 +244,13 @@ const isProfilePage = document.querySelector(".lh-project-image-box-1");
 if (overviewLink && !projectViewport && !isProfilePage) {
   overviewLink.addEventListener("click", () => {
     const currentPage = window.location.pathname.split("/").pop();
+    sessionStorage.setItem("projectPageToCenter", currentPage);
+  });
+}
+
+// Beim Zurückgehen mit der Browser-Geste soll dieselbe Projektkarte wieder zentriert sein.
+if (document.querySelector(".project--detail")) {
+  window.addEventListener("pagehide", () => {
     sessionStorage.setItem("projectPageToCenter", currentPage);
   });
 }
