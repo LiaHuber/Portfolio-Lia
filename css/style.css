@@ -43,9 +43,9 @@ img {
 
 .seitenname {
   position: fixed;
-  top: 1.2vw;
+  top: 0.7rem;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   z-index: 10;
   margin: 0;
   color: inherit;
@@ -110,7 +110,7 @@ img {
 
 .project--detail {
   width: 100%;
-  padding: 0 1vw;
+  padding: 0 0.7vw;
 }
 
 .image-box {
@@ -188,7 +188,7 @@ img {
   display: grid;
   grid-template-rows: repeat(15, 1fr);
   gap: 0.9vh;
-  padding: 0.7vw;
+  padding: 0 0.7vw;
   pointer-events: none;
 }
 
@@ -300,7 +300,7 @@ img {
 
 
 .jatc-projektbeschrieb {
-  grid-column: 4 / span 4;
+  grid-column: 2 / span 8;
   padding-bottom: 5vh;
   text-align: justify;
 }
@@ -354,7 +354,7 @@ img {
 
 
 .pdv-projektbeschrieb {
-  grid-column: 4 / span 4;
+  grid-column: 2 / span 8;
   padding-bottom: 5vh;
   text-align: justify;
 }
@@ -399,7 +399,7 @@ img {
 
 
 .mcm-projektbeschrieb {
-  grid-column: 4 / span 4;
+  grid-column: 2 / span 8;
   padding-bottom: 5vh;
   text-align: justify;
 }
@@ -437,7 +437,7 @@ img {
 
 
 .ek-projektbeschrieb {
-  grid-column: 4 / span 4;
+  grid-column: 2 / span 8;
   padding-bottom: 5vh;
   text-align: justify;
 }
@@ -461,7 +461,7 @@ img {
   }
 
 .q-projektbeschrieb {
-  grid-column: 4 / span 4;
+  grid-column: 2 / span 8;
   padding-bottom: 5vh;
   text-align: justify;
 }
@@ -498,7 +498,7 @@ img {
   }
 
 .tu-projektbeschrieb {
-  grid-column: 4 / span 4;
+  grid-column: 2 / span 8;
   padding-bottom: 5vh;
   text-align: justify;
 }
@@ -559,7 +559,7 @@ img {
   }
 
 .t-projektbeschrieb {
-  grid-column: 4 / span 4;
+  grid-column: 2 / span 8;
   padding-bottom: 5vh;
   text-align: justify;
 }
@@ -567,13 +567,13 @@ img {
 /* Lia Huber */
 
 .lh-project-image-box-1 {
-  grid-column: 4 / span 4;
+  grid-column: 2 / span 8;
   padding-top: 5vh;
   animation: lh-von-unten 1200ms ease-out both;
   }
 
 .lh-projektbeschrieb {
-  grid-column: 4 / span 4;
+  grid-column: 2 / span 8;
   padding-bottom: 5vh;
   text-align: justify;
   animation: lh-von-unten 1200ms ease-out both;
@@ -604,4 +604,19 @@ img {
 
 .text-flex span{
   display:block;
+}
+
+/* Ab Tabletbreite erhalten Texte und Profilbild wieder ihre schmalere Desktop-Spalte. */
+@media (min-width: 40rem) {
+  .jatc-projektbeschrieb,
+  .pdv-projektbeschrieb,
+  .mcm-projektbeschrieb,
+  .ek-projektbeschrieb,
+  .q-projektbeschrieb,
+  .tu-projektbeschrieb,
+  .t-projektbeschrieb,
+  .lh-project-image-box-1,
+  .lh-projektbeschrieb {
+    grid-column: 4 / span 4;
+  }
 }

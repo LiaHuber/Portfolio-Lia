@@ -56,6 +56,14 @@ function applySiteLanguage(language) {
   Object.entries(descriptionTranslations).forEach(([selector, englishText]) => {
     const description = document.querySelector(selector);
     if (!description) return;
+    if (selector === ".lh-projektbeschrieb") {
+      // Dieser persönliche Text enthält HTML-Zeilenumbrüche, die beim Sprachwechsel erhalten bleiben sollen.
+      if (!originalDescriptions.has(description)) originalDescriptions.set(description, description.innerHTML);
+      description.innerHTML = language === "en"
+        ? englishText.replace(/\n+/g, "<br>")
+        : originalDescriptions.get(description);
+      return;
+    }
     if (!originalDescriptions.has(description)) originalDescriptions.set(description, description.textContent);
     description.textContent = language === "en" ? englishText : originalDescriptions.get(description);
   });
@@ -121,6 +129,21 @@ if (projectViewport && projectContainer) {
 
   let projectIsOpening = false;
 
+  // Beim Zurückkehren setzen wir die gespeicherte Öffnungsanimation zurück.
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+
+    document.getAnimations().forEach((animation) => animation.cancel());
+    projectIsOpening = false;
+  });
+
+  // Beim Öffnen eines Projekts bleibt die fertige Animation bis zum Seitenwechsel sichtbar.
+  window.addEventListener("pagehide", () => {
+    if (!projectIsOpening) {
+      document.getAnimations().forEach((animation) => animation.cancel());
+    }
+  });
+
   // Der Name oben öffnet das Profil erst, nachdem alle Projektblöcke ausgefahren sind.
   const profileLink = document.querySelector(".seitenname");
   profileLink?.addEventListener("click", async (event) => {
@@ -182,6 +205,9 @@ if (projectViewport && projectContainer) {
       projectCarousel.scrollTo(selectedIndex);
     });
 
+    // Der Browser zeichnet die letzte Scrollposition erst im nächsten Bildaufbau fertig.
+    await new Promise((resolve) => window.requestAnimationFrame(resolve));
+
     const selectedSlide = projectSlides[selectedIndex];
     const selectedLink = selectedSlide.querySelector("a");
     const viewportCenter = window.innerWidth / 2;
@@ -211,7 +237,8 @@ if (projectViewport && projectContainer) {
 
     // Die Titelzeile fährt zu den Rändern und behält dort den bisherigen Abstand.
     const textParts = selectedSlide.querySelectorAll(".text-box span");
-    const edgeGap = window.innerWidth / 100;
+    const edgeGap = window.innerWidth * 0.007;
+    console.log(edgeGap);
     const textArea = projectViewport.getBoundingClientRect();
 
     if (textParts.length >= 2) {
