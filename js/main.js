@@ -1,10 +1,10 @@
 // Die Texte der Karten werden hier auch für die passenden Projektseiten festgelegt.
 const projectTranslations = {
   "klassengesellschaft.html": { title: ["Klassengesellschaft", "Class society"], details: ["Editorial, Plakat | 2025", "Editorial, Poster | 2025"] },
-  "quadrate.html": { title: ["Quadrate", "Squares"] },
+  "quadrate.html": { title: ["Quadrate in Abfolge", "Squares in Sequence"], details: ["Gestaltungsstudie | 2024", "Design Study | 2024"] },
   "place-des-vosges.html": { title: ["PDV – Place des Vosges", "PDV – Place des Vosges"], details: ["Editorial | 2024", "Editorial | 2024"] },
   "just-around-the-corner.html": { title: ["Just Around The Corner", "Just Around The Corner"], details: ["Editorial | 2026", "Editorial | 2026"] },
-  "technische-illustration.html": { title: ["Technische Illustration", "Technical Illustration"], details: ["??? | 2025", "??? | 2025"] },
+  "technische-illustration.html": { title: ["Alkaline 9V<br>Yamaha YT-1200", "Alkaline 9V<br>Yamaha YT-1200"], details: ["Technische Illustration | 2025", "Technical Illustration | 2025"] },
   "mid-century-magazin.html": { title: ["Mid-Century-Magazin", "Mid-Century Magazine"], details: ["Editorial | 2024", "Editorial | 2024"] },
   "typostadt.html": { title: ["Typostadt", "Typocity"], details: ["3D-Typografie | 2024", "3D Typography | 2024"] },
 };
@@ -24,7 +24,7 @@ const descriptionTranslations = {
 const languageSwitch = document.querySelector(".project-navigation__language");
 const projectsLink = document.querySelector(".project-navigation .projects");
 const currentPage = window.location.pathname.split("/").pop() || "index.html";
-let siteLanguage = localStorage.getItem("siteLanguage") === "en" ? "en" : "de";
+let siteLanguage = localStorage.getItem("siteLanguage") === "de" ? "de" : "en";
 const originalDescriptions = new WeakMap();
 
 function applySiteLanguage(language) {
@@ -49,7 +49,7 @@ function applySiteLanguage(language) {
     if (!translation || !textParts[0]) return;
 
     const languageIndex = language === "de" ? 0 : 1;
-    textParts[0].textContent = translation.title[languageIndex];
+    textParts[0].innerHTML = translation.title[languageIndex];
     if (translation.details && textParts[1]) textParts[1].textContent = translation.details[languageIndex];
   });
 
