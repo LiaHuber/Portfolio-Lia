@@ -312,6 +312,7 @@ if (projectGallery && projectPreviewMedia && firstGalleryMedia) {
 
     if (distanceToMove > 0) {
       projectGallery.animate(
+        // margin-top verändert den Seitenfluss mit und lässt am Schluss kein Loch zurück.
         [{ marginTop: "0px" }, { marginTop: `-${distanceToMove}px` }],
         {
           duration: 1400,

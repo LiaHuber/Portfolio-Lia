@@ -108,6 +108,10 @@ img {
   grid-template-rows: repeat(15, 1fr);
 }
 
+.project--text-wrap {
+  width: min-content;
+}
+
 .project--detail {
   width: 100%;
   padding: 0 0.7vw;
@@ -157,6 +161,15 @@ img {
 .text-box-3 {
   grid-row: 2 / span 1;
   align-self: end;
+}
+
+.project-carousel__slide .text-box-3 span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.project-carousel__slide .text-box-3 span:nth-child(2) {
+  text-align: right;
 }
 
 .image-box-4 {
