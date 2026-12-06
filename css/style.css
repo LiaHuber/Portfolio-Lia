@@ -193,6 +193,12 @@ img {
 .project--detail .image-box {
   justify-self: center;
   width: fit-content;
+  max-width: 100%;
+}
+
+.project--detail .image-box img,
+.project--detail .image-box video {
+  max-width: 100%;
 }
 
 .project__text-grid {
