@@ -120,7 +120,7 @@ img {
 .image-box {
   align-self: start;
   height: 100%;
-  width: fit-content;
+  /* width: fit-content; */
 }
 
 .image-box-1 {
@@ -192,6 +192,7 @@ img {
 
 .project--detail .image-box {
   justify-self: center;
+  width: fit-content;
 }
 
 .project__text-grid {
