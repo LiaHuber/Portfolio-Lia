@@ -305,21 +305,34 @@ if (projectGallery && projectPreviewMedia && firstGalleryMedia) {
       return media.decode().catch(() => undefined);
     }),
   ).then(() => {
-    const previewBottom = projectPreviewMedia.getBoundingClientRect().bottom;
-    const galleryTop = firstGalleryMedia.getBoundingClientRect().top;
-    const desiredGap = window.innerWidth * 0.007;
-    const distanceToMove = galleryTop - previewBottom - desiredGap;
+    let galleryAlignmentAnimation;
 
-    if (distanceToMove > 0) {
-      projectGallery.animate(
+    function alignProjectGallery(duration = 1400) {
+      // Eine alte Messung darf nach einer Fensteränderung nicht weitergelten.
+      galleryAlignmentAnimation?.cancel();
+
+      const previewBottom = projectPreviewMedia.getBoundingClientRect().bottom;
+      const galleryTop = firstGalleryMedia.getBoundingClientRect().top;
+      const desiredGap = window.innerWidth * 0.007;
+      const distanceToMove = galleryTop - previewBottom - desiredGap;
+
+      if (distanceToMove > 0) {
         // margin-top verändert den Seitenfluss mit und lässt am Schluss kein Loch zurück.
-        [{ marginTop: "0px" }, { marginTop: `-${distanceToMove}px` }],
-        {
-          duration: 1400,
-          easing: "ease-in-out",
-          fill: "forwards",
-        },
-      );
+        galleryAlignmentAnimation = projectGallery.animate(
+          [{ marginTop: "0px" }, { marginTop: `-${distanceToMove}px` }],
+          {
+            duration,
+            easing: "ease-in-out",
+            fill: "forwards",
+          },
+        );
+      }
     }
+
+    alignProjectGallery();
+
+    // 100vh ändert sich beim Verkleinern des Fensters; die Galerie braucht dann eine neue Messung.
+    window.addEventListener("resize", () => alignProjectGallery(0));
+    window.addEventListener("pageshow", () => alignProjectGallery(0));
   });
 }
