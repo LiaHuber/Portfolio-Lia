@@ -123,7 +123,37 @@ if (projectViewport && projectContainer) {
     });
 
     if (returnIndex !== -1) {
-      projectCarousel.scrollTo(returnIndex, true);
+      (async () => {
+        const returnMedia = projectSlides[returnIndex].querySelector("img, video");
+
+        if (returnMedia instanceof HTMLImageElement) {
+          // Das Bild wird vor dem Ausrichten geladen, damit Embla seine echte Breite kennt.
+          returnMedia.loading = "eager";
+          if (!returnMedia.complete) {
+            await new Promise((resolve) => {
+              returnMedia.addEventListener("load", resolve, { once: true });
+              returnMedia.addEventListener("error", resolve, { once: true });
+            });
+          }
+          await returnMedia.decode().catch(() => undefined);
+        } else if (returnMedia instanceof HTMLVideoElement) {
+          if (
+            returnMedia.readyState < HTMLMediaElement.HAVE_METADATA &&
+            !returnMedia.error
+          ) {
+            await new Promise((resolve) => {
+              returnMedia.addEventListener("loadedmetadata", resolve, { once: true });
+              returnMedia.addEventListener("error", resolve, { once: true });
+            });
+          }
+        }
+
+        // Die Stanley-Schrift beeinflusst die Kartenbreite und muss ebenfalls bereit sein.
+        await document.fonts.ready;
+        await new Promise((resolve) => window.requestAnimationFrame(resolve));
+        projectCarousel.reInit();
+        projectCarousel.scrollTo(returnIndex, true);
+      })();
     }
   }
 
@@ -334,5 +364,23 @@ if (projectGallery && projectPreviewMedia && firstGalleryMedia) {
     // 100vh ändert sich beim Verkleinern des Fensters; die Galerie braucht dann eine neue Messung.
     window.addEventListener("resize", () => alignProjectGallery(0));
     window.addEventListener("pageshow", () => alignProjectGallery(0));
+
+    // Nachgeladene Bilder können die Galeriehöhe verändern und damit ihre Position verschieben.
+    let ignoreFirstResizeObservation = true;
+    let alignmentFrame;
+    const galleryResizeObserver = new ResizeObserver(() => {
+      if (ignoreFirstResizeObservation) {
+        ignoreFirstResizeObservation = false;
+        return;
+      }
+
+      window.cancelAnimationFrame(alignmentFrame);
+      alignmentFrame = window.requestAnimationFrame(() => alignProjectGallery(0));
+    });
+    galleryResizeObserver.observe(projectGallery);
+    galleryResizeObserver.observe(projectPreviewMedia);
+    projectGallery.querySelectorAll("img, video").forEach((media) => {
+      galleryResizeObserver.observe(media);
+    });
   });
 }

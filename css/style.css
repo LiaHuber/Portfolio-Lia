@@ -412,6 +412,7 @@ img {
 .project-image-box img,
 .project-image-box video {
   width: 100%;
+  height: auto;
 }
 
 
