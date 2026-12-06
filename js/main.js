@@ -84,6 +84,7 @@ if (projectViewport && projectContainer) {
   const projectSlides = Array.from(
     projectContainer.querySelectorAll(".project-carousel__slide"),
   );
+  let initialGapAlignment = true;
 
   // Das Plugin wandelt horizontale Zwei-Finger-Trackpad-Gesten in Slider-Bewegung um.
   const wheelGestures = EmblaCarouselWheelGestures({ forceWheelAxis: "x" });
@@ -97,7 +98,17 @@ if (projectViewport && projectContainer) {
     const imageOffset =
       imageBounds.left + imageBounds.width / 2 - (slideBounds.left + slideBounds.width / 2);
 
-    return (viewSize - snapSize) / 2 - imageOffset;
+    const imageAlignment = (viewSize - snapSize) / 2 - imageOffset;
+
+    // Beim Start liegt der Mittelpunkt zwischen PDV und JATC.
+    if (initialGapAlignment && index === 2) {
+      const nextImage = projectSlides[3].querySelector("img, video");
+      const nextBounds = nextImage.getBoundingClientRect();
+      const centerDistance = nextBounds.left + nextBounds.width / 2 - (imageBounds.left + imageBounds.width / 2);
+      return imageAlignment - centerDistance / 2;
+    }
+
+    return imageAlignment;
   }
 
   // Embla übernimmt die Bewegung; CSS definiert Breite und Abstand der Projekte.
@@ -153,6 +164,38 @@ if (projectViewport && projectContainer) {
         await new Promise((resolve) => window.requestAnimationFrame(resolve));
         projectCarousel.reInit();
         projectCarousel.scrollTo(returnIndex, true);
+      })();
+    }
+  } else {
+    // Beim direkten Öffnen zeigt die Übersicht je nach Bildschirmbreite eine andere Startkarte.
+    const startIndex = 2;
+    const startMedia = projectSlides[startIndex]?.querySelector("img, video");
+
+    if (startMedia) {
+      (async () => {
+        if (startMedia instanceof HTMLImageElement) {
+          startMedia.loading = "eager";
+          if (!startMedia.complete) {
+            await new Promise((resolve) => {
+              startMedia.addEventListener("load", resolve, { once: true });
+              startMedia.addEventListener("error", resolve, { once: true });
+            });
+          }
+          await startMedia.decode().catch(() => undefined);
+        } else if (
+          startMedia.readyState < HTMLMediaElement.HAVE_METADATA &&
+          !startMedia.error
+        ) {
+          await new Promise((resolve) => {
+            startMedia.addEventListener("loadedmetadata", resolve, { once: true });
+            startMedia.addEventListener("error", resolve, { once: true });
+          });
+        }
+
+        await document.fonts.ready;
+        await new Promise((resolve) => window.requestAnimationFrame(resolve));
+        projectCarousel.reInit();
+        projectCarousel.scrollTo(startIndex, true);
       })();
     }
   }
@@ -232,6 +275,11 @@ if (projectViewport && projectContainer) {
       const fallbackTimer = window.setTimeout(finishCentering, 1000);
 
       projectCarousel.on("settle", finishCentering);
+      // Beim Öffnen von PDV soll das Projektbild selbst zentriert sein.
+      if (selectedIndex === 2) {
+        initialGapAlignment = false;
+        projectCarousel.reInit();
+      }
       projectCarousel.scrollTo(selectedIndex);
     });
 
@@ -321,15 +369,20 @@ const projectPreviewMedia = document.querySelector(
 const firstGalleryMedia = projectGallery?.querySelector("img, video");
 
 if (projectGallery && projectPreviewMedia && firstGalleryMedia) {
+  // Videos ohne feste HTML-Abmessungen können das Grid nachträglich in der Höhe verschieben.
+  const videosWithoutDimensions = Array.from(projectGallery.querySelectorAll("video"))
+    .filter((video) => !video.hasAttribute("width") || !video.hasAttribute("height"));
+
   Promise.all(
-    [projectPreviewMedia, firstGalleryMedia].map((media) => {
+    [projectPreviewMedia, firstGalleryMedia, ...videosWithoutDimensions].map((media) => {
       if (media instanceof HTMLVideoElement) {
         // Video-Metadaten melden, wann das Seitenverhältnis sicher bekannt ist.
         return media.readyState >= HTMLMediaElement.HAVE_METADATA
           ? Promise.resolve()
-          : new Promise((resolve) =>
-              media.addEventListener("loadedmetadata", resolve, { once: true }),
-            );
+          : new Promise((resolve) => {
+              media.addEventListener("loadedmetadata", resolve, { once: true });
+              media.addEventListener("error", resolve, { once: true });
+            });
       }
 
       return media.decode().catch(() => undefined);
@@ -363,7 +416,10 @@ if (projectGallery && projectPreviewMedia && firstGalleryMedia) {
 
     // 100vh ändert sich beim Verkleinern des Fensters; die Galerie braucht dann eine neue Messung.
     window.addEventListener("resize", () => alignProjectGallery(0));
-    window.addEventListener("pageshow", () => alignProjectGallery(0));
+    window.addEventListener("pageshow", (event) => {
+      // Beim ersten Laden bleibt die Einfahranimation sichtbar; nur BFCache-Rückkehr korrigieren.
+      if (event.persisted) alignProjectGallery(0);
+    });
 
     // Nachgeladene Bilder können die Galeriehöhe verändern und damit ihre Position verschieben.
     let ignoreFirstResizeObservation = true;
