@@ -2,7 +2,7 @@
 const projectTranslations = {
   "klassengesellschaft.html": { title: ["Klassengesellschaft", "Class society"], details: ["Editorial, Plakat | 2025", "Editorial, Poster | 2025"] },
   "quadrate.html": { title: ["Quadrate in Abfolge", "Squares in Sequence"], details: ["Gestaltungsstudie | 2024", "Design Study | 2024"] },
-  "place-des-vosges.html": { title: ["PDV – Place des Vosges", "PDV – Place des Vosges"], details: ["Editorial | 2024", "Editorial | 2024"] },
+  "place-des-vosges.html": { title: ["PDV – Place des Vosges", "PDV – Place des Vosges"], details: ["Editorial | 2025", "Editorial | 2025"] },
   "just-around-the-corner.html": { title: ["Just Around The Corner", "Just Around The Corner"], details: ["Editorial | 2026", "Editorial | 2026"] },
   "technische-illustration.html": { title: ["Alkaline 9V<br>Yamaha YT-1200", "Alkaline 9V<br>Yamaha YT-1200"], details: ["Technische Illustration | 2025", "Technical Illustration | 2025"] },
   "mid-century-magazin.html": { title: ["Mid-Century-Magazin", "Mid-Century Magazine"], details: ["Editorial | 2024", "Editorial | 2024"] },
